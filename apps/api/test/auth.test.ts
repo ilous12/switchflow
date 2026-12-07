@@ -14,7 +14,7 @@ let privateKey: CryptoKey;
 let otherKey: CryptoKey;
 
 async function token(opts: { key?: CryptoKey; audience?: string; expiresIn?: string } = {}) {
-  return new SignJWT({ role: 'authenticated', aal: 'aal1' })
+  return new SignJWT({ role: 'authenticated', aal: 'aal1', email: 'a@example.com' })
     .setProtectedHeader({ alg: 'ES256', kid: 'test' })
     .setSubject('00000000-0000-0000-0000-00000000000a')
     .setIssuer(ISSUER)
@@ -82,6 +82,9 @@ describe('auth guard', () => {
       .get('/me')
       .set('Authorization', `Bearer ${await token()}`)
       .expect(200);
-    expect(res.body).toEqual({ userId: '00000000-0000-0000-0000-00000000000a' });
+    expect(res.body).toEqual({
+      userId: '00000000-0000-0000-0000-00000000000a',
+      email: 'a@example.com',
+    });
   });
 });

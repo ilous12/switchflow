@@ -6,6 +6,6 @@ import type { AuthUser } from '../common/jwt-verifier.js';
 export class MeController {
   @Get()
   me(@CurrentUser() user: AuthUser) {
-    return { userId: user.id };
+    return { userId: user.id, email: user.email };
   }
 }

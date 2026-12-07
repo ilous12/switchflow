@@ -4,6 +4,7 @@ export interface AuthUser {
   id: string;
   /** Supabase authenticator assurance level: 'aal1' | 'aal2'. */
   aal: string;
+  email: string | null;
 }
 
 /** Supabase access token(JWT)을 검증한다. 실패하면 throw. */
@@ -33,6 +34,10 @@ export class JoseJwtVerifier extends JwtVerifier {
       audience: 'authenticated',
     });
     if (typeof payload.sub !== 'string') throw new Error('token has no subject');
-    return { id: payload.sub, aal: typeof payload['aal'] === 'string' ? payload['aal'] : 'aal1' };
+    return {
+      id: payload.sub,
+      aal: typeof payload['aal'] === 'string' ? payload['aal'] : 'aal1',
+      email: typeof payload['email'] === 'string' ? payload['email'] : null,
+    };
   }
 }
