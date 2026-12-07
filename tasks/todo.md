@@ -37,7 +37,7 @@ Plan: [plan.md](plan.md) · Spec: [../SPEC.md](../SPEC.md)
   - Files: `apps/api/src/main.ts`, `app.module.ts`, `common/clock.ts`, `common/auth.guard.ts`, `apps/api/Dockerfile`
   - Deps: T1
 
-- [ ] **T6 web 뼈대** (S)
+- [x] **T6 web 뼈대** (S)
   - Acceptance: Next.js App Router SSR, `output: 'standalone'`, 빈 "오늘" 페이지, api 클라이언트(서버 컴포넌트용), Dockerfile.
   - Verify: `pnpm --filter @switchflow/web build`, `docker build` 성공, 로컬 실행 시 페이지 렌더.
   - Files: `apps/web/next.config.ts`, `app/page.tsx`, `lib/api.ts`, `apps/web/Dockerfile`
