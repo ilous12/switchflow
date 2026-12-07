@@ -1,3 +1,8 @@
 packages:
   - apps/*
   - packages/*
+
+# Dependency build scripts are blocked unless listed here.
+allowBuilds:
+  '@swc/core': true # postinstall only verifies the prebuilt native binary
+  '@parcel/watcher': false

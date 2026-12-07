@@ -226,8 +226,8 @@ export function computeStreak(
 | 수준 | 도구 | 대상 | 기준 |
 |---|---|---|---|
 | 단위 | Vitest | `packages/shared` 판정·스트릭·KST·계획한 날 | 분기 커버리지 100%. 표 기반 케이스 |
-| 단위 | Jest(Nest 기본) | api 서비스·가드 | 라인 80% |
-| 통합 | Jest + 로컬 Supabase | 기록 귀속, 거절 사유, 멱등, 마감 작업, RLS(타인 데이터·수정 불가), 관리 권한·aal2 | 모든 엔드포인트 성공·실패 경로 |
+| 단위 | Vitest + SWC (Nest 12는 ESM 전용) | api 서비스·가드 | 라인 80% |
+| 통합 | Vitest + 로컬 Supabase, DB 규칙은 pgTAP(`supabase test db`) | 기록 귀속, 거절 사유, 멱등, 마감 작업, RLS(타인 데이터·수정 불가), 관리 권한·aal2 | 모든 엔드포인트 성공·실패 경로 |
 | E2E | Playwright | 웹: 미션 생성→기록→스트릭, 대기열/오프라인. 관리: 로그인+TOTP, 권한별 접근, 감사 로그 | 핵심 흐름 |
 | 모바일 | jest-expo + 실기기 수동 체크리스트 | 브리지, 건강 권한·동기화, 푸시 수신 | 릴리스 전 iOS·Android 각 1대 |
 

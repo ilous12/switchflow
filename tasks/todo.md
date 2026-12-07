@@ -7,33 +7,33 @@ Plan: [plan.md](plan.md) · Spec: [../SPEC.md](../SPEC.md)
 
 ## Phase 1: Foundation
 
-- [ ] **T1 모노레포·도구 설정** (M)
+- [x] **T1 모노레포·도구 설정** (M)
   - Acceptance: pnpm workspace + Turborepo, `tsconfig.base.json`(strict), ESLint+Prettier, `packages/shared`(Vitest) 빈 패키지. `pnpm build/test/lint/typecheck`가 turbo로 동작.
   - Verify: 루트에서 4개 명령 성공.
   - Files: `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `tsconfig.base.json`, `packages/shared/package.json`
   - Deps: —
 
-- [ ] **T2 shared: KST 날짜·계획한 날** (S)
+- [x] **T2 shared: KST 날짜·계획한 날** (S)
   - Acceptance: `KstDate` 브랜드 타입, `toKstDate(instant)`, `kstWeekday`, `isPlannedDay(mission versions, suspensions, date)` — weekdays 1~7, daily, 설정 변경 다음 날 적용, 정지 기간 제외, 생성 당일 포함.
   - Verify: Vitest 표 기반 — 23:59:59/00:00:00 KST, UTC 경계, 요일 전부, 정지 구간 경계. 분기 100%.
   - Files: `packages/shared/src/kst-date.ts`, `planned-day.ts`, 각 `.test.ts`
   - Deps: T1
 
-- [ ] **T3 shared: 하루 판정·스트릭** (S)
+- [x] **T3 shared: 하루 판정·스트릭** (S)
   - Acceptance: `judgeDay(kind, target, slots, checkins) → done|short|absent` (count 합계, binary, slots 전 구간, steps 최대값), `slotOf(serverTime, slots)`, `computeStreak`(결석·미달 모두 끊음, 오늘 규칙, 비계획일·정지일 건너뜀).
   - Verify: Vitest 분기 100%. SPEC §11-3·4·4-1 시나리오를 단위 테스트로.
   - Files: `packages/shared/src/judge.ts`, `streak.ts`, 각 `.test.ts`
   - Deps: T2
 
-- [ ] **T4 Supabase 로컬 + 핵심 스키마** (M)
+- [x] **T4 Supabase 로컬 + 핵심 스키마** (M)
   - Acceptance: `profiles, missions, mission_versions, checkins, day_results, push_tokens, account_suspensions, user_notices` 마이그레이션. RLS(본인 행만), `checkins/day_results` UPDATE·DELETE 차단 트리거, `checkins.client_id` 유니크.
-  - Verify: `pnpm supabase db reset` 성공. SQL 테스트(pgTAP 또는 Jest+supabase-js): 타인 행 조회 불가, 기록 UPDATE/DELETE 실패.
+  - Verify: `pnpm supabase db reset` 성공. SQL 테스트(pgTAP 또는 Vitest+supabase-js): 타인 행 조회 불가, 기록 UPDATE/DELETE 실패.
   - Files: `supabase/config.toml`, `supabase/migrations/0001_core.sql`, `supabase/tests/core.test.sql`
   - Deps: T1
 
-- [ ] **T5 api 뼈대** (M)
+- [x] **T5 api 뼈대** (M)
   - Acceptance: NestJS, `Clock` 프로바이더(테스트용 고정 시계), Supabase JWT 가드(JWKS 검증), `GET /health`, zod 검증 파이프, Dockerfile(standalone).
-  - Verify: Jest — 토큰 없음/위조 401, 유효 토큰 200. `docker build` 성공.
+  - Verify: Vitest — 토큰 없음/위조 401, 유효 토큰 200. `docker build` 성공.
   - Files: `apps/api/src/main.ts`, `app.module.ts`, `common/clock.ts`, `common/auth.guard.ts`, `apps/api/Dockerfile`
   - Deps: T1
 
@@ -60,7 +60,7 @@ Plan: [plan.md](plan.md) · Spec: [../SPEC.md](../SPEC.md)
 
 - [ ] **T8 이메일 로그인 → 웹뷰 세션 → SSR 인증 호출** (M) ⚠️ 고위험, 실기기 확인 필수
   - Acceptance: 네이티브 이메일 로그인 화면(진행 중·실패 상태) → `session.set` → web `POST /api/session`이 httpOnly 쿠키 저장 → SSR이 `GET /me`(api, JWT) 호출해 이메일 표시. 토큰 갱신 시 재전달.
-  - Verify: Jest(`/me` 401/200), iOS·Android 실기기에서 로그인 후 웹뷰에 본인 이메일 표시, 앱 재시작 시 세션 복원.
+  - Verify: Vitest(`/me` 401/200), iOS·Android 실기기에서 로그인 후 웹뷰에 본인 이메일 표시, 앱 재시작 시 세션 복원.
   - Files: `apps/mobile/src/auth/email-login.tsx`, `src/auth/session.ts`, `apps/web/app/api/session/route.ts`, `apps/api/src/me/me.controller.ts`
   - Deps: T4, T5, T7
 
@@ -72,7 +72,7 @@ Plan: [plan.md](plan.md) · Spec: [../SPEC.md](../SPEC.md)
 
 - [ ] **T10 로그아웃·계정 삭제** (S)
   - Acceptance: 설정 화면 로그아웃(세션·쿠키·`sf:v1:*` 삭제), 계정 삭제 2단계 확인 → `DELETE /me`가 사용자 데이터와 auth 사용자 삭제.
-  - Verify: Jest(삭제 후 데이터 0건), 수동: 삭제 후 같은 계정 로그인 시 새 사용자.
+  - Verify: Vitest(삭제 후 데이터 0건), 수동: 삭제 후 같은 계정 로그인 시 새 사용자.
   - Files: `apps/web/app/settings/page.tsx`, `apps/api/src/me/me.service.ts`, `apps/mobile/src/auth/session.ts`
   - Deps: T8
 
@@ -86,37 +86,37 @@ Plan: [plan.md](plan.md) · Spec: [../SPEC.md](../SPEC.md)
 
 - [ ] **T11 binary 매일 미션 만들기 + 오늘 목록** (M)
   - Acceptance: `POST/GET /missions`(zod 계약은 shared), 미션 만들기 화면(이름, binary, daily), 오늘 화면 목록·비어 있음 상태.
-  - Verify: Jest 통합(로컬 Supabase), Playwright: 미션 만들기 → 목록 표시.
+  - Verify: Vitest 통합(로컬 Supabase), Playwright: 미션 만들기 → 목록 표시.
   - Files: `packages/shared/src/contracts/missions.ts`, `apps/api/src/missions/*`, `apps/web/app/missions/new/page.tsx`, `apps/web/app/page.tsx`
   - Deps: T3, T8
 
 - [ ] **T12 기록 등록** (M)
   - Acceptance: `POST /checkins {clientId, missionId, value, slotId?}` → 서버 시각·`kst_date` 귀속, 응답에 성공/실패·서버 시각. 거절: `NOT_PLANNED_DAY`, `ACCOUNT_SUSPENDED`(자리만), 검증 오류. 같은 `clientId` 멱등. 기록 시트(했다/안 함, 전송 중·성공·실패).
-  - Verify: Jest — Clock을 23:59:59/00:00:00 KST로 고정해 귀속 확인, 멱등, 기기 시간대 무관(SPEC §11-1, 6).
+  - Verify: Vitest — Clock을 23:59:59/00:00:00 KST로 고정해 귀속 확인, 멱등, 기기 시간대 무관(SPEC §11-1, 6).
   - Files: `packages/shared/src/contracts/checkins.ts`, `apps/api/src/checkins/*`, `apps/web/components/record-sheet.tsx`
   - Deps: T11
 
 - [ ] **T13 count 미션** (S)
   - Acceptance: 목표·단위 입력, +1·값 입력, 오늘 진행도(합계/목표).
-  - Verify: Jest·Playwright: +1 세 번 → 3/8 표시.
+  - Verify: Vitest·Playwright: +1 세 번 → 3/8 표시.
   - Files: `apps/web/app/missions/new/page.tsx`, `apps/web/components/record-sheet.tsx`, `apps/web/components/mission-row.tsx`
   - Deps: T12
 
 - [ ] **T14 weekly 미션 + 설정 변경 다음 날 적용** (M)
   - Acceptance: 요일 1~7 선택, 비계획일 기록 거절, 오늘 화면에 오늘 계획한 미션만. 수정 시 `mission_versions`에 다음 KST 날짜 effective로 저장, "내일부터 적용" 안내.
-  - Verify: Jest — 월·수·금 미션 화요일 기록 거절(SPEC §11-2), 수정 당일 판정은 기존 설정.
+  - Verify: Vitest — 월·수·금 미션 화요일 기록 거절(SPEC §11-2), 수정 당일 판정은 기존 설정.
   - Files: `apps/api/src/missions/missions.service.ts`, `apps/api/src/checkins/checkins.service.ts`, `apps/web/app/missions/[id]/edit/page.tsx`, `apps/web/components/weekday-picker.tsx`
   - Deps: T12
 
 - [ ] **T15 slots 미션** (M)
   - Acceptance: 구간 편집(이름, 시작–끝, 기본 템플릿 오전/오후, 겹침·빈틈 검증), 현재 구간 체크, `OUT_OF_SLOT` 거절.
-  - Verify: Jest — 구간 경계 시각, 겹침 검증. Playwright: 오전 체크 후 오후 구간 미체크 표시.
+  - Verify: Vitest — 구간 경계 시각, 겹침 검증. Playwright: 오전 체크 후 오후 구간 미체크 표시.
   - Files: `packages/shared/src/contracts/missions.ts`, `apps/api/src/checkins/checkins.service.ts`, `apps/web/components/slot-editor.tsx`, `apps/web/components/record-sheet.tsx`
   - Deps: T12
 
 - [ ] **T16 마감 작업 + 스트릭 + 미션 상세** (M)
   - Acceptance: `POST /internal/closing`(OIDC 또는 로컬 시크릿) — 전날(및 누락된 날) 계획한 미션마다 `day_results` 확정, 멱등. 오늘 화면·상세에 스트릭, 상세 달력(완료·미달·결석·계획 없음·오늘).
-  - Verify: Jest — 결석→0, 미달→0, 다른 미션 영향 없음, 두 번 실행해도 결과 동일(SPEC §11-3·4). Playwright: 상세 달력 표시.
+  - Verify: Vitest — 결석→0, 미달→0, 다른 미션 영향 없음, 두 번 실행해도 결과 동일(SPEC §11-3·4). Playwright: 상세 달력 표시.
   - Files: `apps/api/src/closing/*`, `apps/api/src/streaks/streaks.service.ts`, `apps/web/app/missions/[id]/page.tsx`, `apps/web/components/calendar.tsx`
   - Deps: T13, T14, T15
 
@@ -149,13 +149,13 @@ Plan: [plan.md](plan.md) · Spec: [../SPEC.md](../SPEC.md)
 
 - [ ] **T20 푸시 토큰 등록 + 알림 시각 설정** (S)
   - Acceptance: 알림 권한 안내 → Expo 토큰 `PUT /push-tokens`, 설정 화면 알림 시각(기본 22:00).
-  - Verify: Jest, 실기기 토큰 저장 확인.
+  - Verify: Vitest, 실기기 토큰 저장 확인.
   - Files: `apps/mobile/src/push/register.ts`, `apps/api/src/reminders/push-tokens.controller.ts`, `apps/web/app/settings/page.tsx`
   - Deps: T8
 
 - [ ] **T21 알림 발송 작업** (M)
   - Acceptance: `POST /internal/reminders`(10분 주기) — 알림 시각이 이번 창에 든 사용자 중 오늘 계획한 미션에 미완료가 있는 사용자만 Expo Push 발송, 같은 날 중복 발송 없음, 정지 사용자 제외.
-  - Verify: Jest(대상 선정 표 테스트, SPEC §11-8), 실기기 수신.
+  - Verify: Vitest(대상 선정 표 테스트, SPEC §11-8), 실기기 수신.
   - Files: `apps/api/src/reminders/reminders.service.ts`, `reminders.controller.ts`, `expo-push.client.ts`, `supabase/migrations/000N_reminder_log.sql`
   - Deps: T16, T20
 
@@ -168,37 +168,37 @@ Plan: [plan.md](plan.md) · Spec: [../SPEC.md](../SPEC.md)
 
 - [ ] **T22 관리 앱 뼈대 + 운영자 로그인 + TOTP** (M)
   - Acceptance: `apps/admin`(SSR, Dockerfile), 이메일+비밀번호 → 첫 로그인 TOTP 등록 / 이후 입력, 5회 실패 잠금, `operators`에 없는 사용자 차단. api 관리 가드: `aal2` + operator.
-  - Verify: Jest — aal1 토큰 403, 비운영자 403. Playwright: TOTP 등록·로그인.
+  - Verify: Vitest — aal1 토큰 403, 비운영자 403. Playwright: TOTP 등록·로그인.
   - Files: `apps/admin/app/login/page.tsx`, `app/mfa/page.tsx`, `apps/admin/Dockerfile`, `apps/api/src/admin/admin.guard.ts`, `supabase/migrations/000N_admin.sql`
   - Deps: T5, T4
 
 - [ ] **T23 역할·권한(RBAC)** (M)
   - Acceptance: `roles, permissions, role_permissions` + 시스템 역할 시드(최고 관리자, 조회 전용), `@RequirePermission(key)` 가드, 역할 편집 화면(시스템 역할 삭제 불가).
-  - Verify: Jest — 권한 없는 역할 403(엔드포인트 전부 표 테스트).
+  - Verify: Vitest — 권한 없는 역할 403(엔드포인트 전부 표 테스트).
   - Files: `apps/api/src/admin/permissions.guard.ts`, `admin/roles.controller.ts`, `apps/admin/app/roles/page.tsx`, `supabase/migrations/000N_rbac.sql`
   - Deps: T22
 
 - [ ] **T24 사용자 검색·상세** (S)
   - Acceptance: 이메일·id 검색, 상세(미션·기록·스트릭·정지 이력) 읽기 전용. `users.read`.
-  - Verify: Jest, Playwright.
+  - Verify: Vitest, Playwright.
   - Files: `apps/api/src/admin/users.controller.ts`, `apps/admin/app/users/page.tsx`, `apps/admin/app/users/[id]/page.tsx`
   - Deps: T23, T16
 
 - [ ] **T25 계정 정지·해제: 판정 중지** (M)
   - Acceptance: `POST /admin/users/:id/suspend|unsuspend`(사유 필수) → `account_suspensions`, 감사 로그. 정지 중 `ACCOUNT_SUSPENDED`, 마감·알림에서 제외, 스트릭 보존.
-  - Verify: Jest — SPEC §11-4-1 시나리오(스트릭 5 → 3일 정지 → 해제 → 5).
+  - Verify: Vitest — SPEC §11-4-1 시나리오(스트릭 5 → 3일 정지 → 해제 → 5).
   - Files: `apps/api/src/admin/suspensions.service.ts`, `apps/api/src/closing/closing.service.ts`, `apps/api/src/checkins/checkins.service.ts`, `supabase/migrations/000N_audit.sql`
   - Deps: T24
 
 - [ ] **T26 정지 알림·삭제·감사 로그 화면** (M)
   - Acceptance: 정지·해제 시 푸시 + `user_notices`(다음 로그인 안내 화면), 관리자 계정 삭제(`users.delete`, 확인 2단계), 감사 로그 목록(필터·페이지, `audit.read`).
-  - Verify: Jest(알림 각 1건, 감사 로그 1건), Playwright.
+  - Verify: Vitest(알림 각 1건, 감사 로그 1건), Playwright.
   - Files: `apps/api/src/admin/notices.service.ts`, `apps/web/app/notice/page.tsx`, `apps/admin/app/users/[id]/actions.tsx`, `apps/admin/app/audit/page.tsx`
   - Deps: T25, T21
 
 - [ ] **T27 운영자 초대·비활성화 + 지표** (M)
   - Acceptance: 초대(이메일, 역할) → 초대 링크로 계정 생성, 비활성화. 지표: 가입자, 일 활성(그날 기록 1건 이상), 평균 스트릭, 결석률.
-  - Verify: Jest(지표 계산 표 테스트), Playwright.
+  - Verify: Vitest(지표 계산 표 테스트), Playwright.
   - Files: `apps/api/src/admin/operators.controller.ts`, `admin/metrics.service.ts`, `apps/admin/app/operators/page.tsx`, `apps/admin/app/metrics/page.tsx`
   - Deps: T23
 

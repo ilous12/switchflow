@@ -40,11 +40,11 @@ T1 모노레포 ─┬─ T2 KST·계획한 날 ── T3 판정·스트릭 ─�
 ## Task List (요약 — 상세는 todo.md)
 
 ### Phase 1: Foundation
-- [ ] T1 모노레포·도구 설정
-- [ ] T2 `shared`: KST 날짜·계획한 날
-- [ ] T3 `shared`: 하루 판정·스트릭
-- [ ] T4 Supabase 로컬 + 핵심 스키마·RLS·append-only
-- [ ] T5 api 뼈대 (Clock, JWT 가드, 헬스체크, Dockerfile)
+- [x] T1 모노레포·도구 설정
+- [x] T2 `shared`: KST 날짜·계획한 날
+- [x] T3 `shared`: 하루 판정·스트릭
+- [x] T4 Supabase 로컬 + 핵심 스키마·RLS·append-only
+- [x] T5 api 뼈대 (Clock, JWT 가드, 헬스체크, Dockerfile)
 - [ ] T6 web 뼈대 (SSR, Dockerfile)
 - [ ] T7 앱 뼈대 (WebView 호스트, 브리지 타입)
 
