@@ -1,25 +1,58 @@
 import { StatusBar } from 'expo-status-bar';
-import { useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
+import { EmailLogin } from './src/auth/email-login';
+import { toSessionMessage } from './src/auth/session-message';
+import { supabase } from './src/auth/supabase';
+import { useSession } from './src/auth/use-session';
 import { WebViewHost, type WebViewHostHandle } from './src/webview-host';
 
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3000';
 
 export default function App() {
+  const session = useSession();
   const host = useRef<WebViewHostHandle>(null);
+
+  // Re-send the access token whenever Supabase refreshes it.
+  useEffect(() => {
+    if (session) host.current?.post(toSessionMessage(session));
+  }, [session]);
+
+  // Let the web re-fetch today's state when the app returns to the foreground.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') host.current?.post({ type: 'app.foreground' });
+    });
+    return () => sub.remove();
+  }, []);
 
   return (
     <View style={styles.root}>
       <StatusBar style="dark" />
-      <WebViewHost
-        ref={host}
-        url={WEB_URL}
-        onMessage={() => {
-          // Handled from T8 onward (session, health sync, push permission).
-        }}
-      />
+      {session === undefined ? (
+        <View style={styles.center}>
+          <ActivityIndicator accessibilityLabel="로그인 정보를 불러오는 중" />
+        </View>
+      ) : session === null ? (
+        <EmailLogin />
+      ) : (
+        <View style={styles.web}>
+          <WebViewHost
+            ref={host}
+            url={WEB_URL}
+            onLoaded={() => host.current?.post(toSessionMessage(session))}
+            onMessage={(message) => {
+              if (message.type === 'auth.logout') void supabase.auth.signOut();
+            }}
+          />
+        </View>
+      )}
     </View>
   );
 }
 
-const styles = StyleSheet.create({ root: { flex: 1, paddingTop: 48, backgroundColor: '#fff' } });
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: '#fff' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  web: { flex: 1, paddingTop: 48 },
+});

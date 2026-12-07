@@ -23,6 +23,9 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "scheme": "switchflow"
+    "scheme": "switchflow",
+    "plugins": [
+      "expo-secure-store"
+    ]
   }
 }

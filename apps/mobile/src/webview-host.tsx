@@ -16,12 +16,14 @@ export interface WebViewHostHandle {
 interface Props {
   url: string;
   onMessage(message: WebToNative): void;
+  /** 페이지 로드가 끝날 때마다(새로고침 포함) 호출된다. */
+  onLoaded?(): void;
 }
 
 type LoadState = 'loading' | 'ready' | 'error';
 
 export const WebViewHost = forwardRef<WebViewHostHandle, Props>(function WebViewHost(
-  { url, onMessage },
+  { url, onMessage, onLoaded },
   ref,
 ) {
   const webView = useRef<AppWebView>(null);
@@ -47,7 +49,10 @@ export const WebViewHost = forwardRef<WebViewHostHandle, Props>(function WebView
         originWhitelist={[new URL(url).origin]}
         onShouldStartLoadWithRequest={(request) => isAllowedNavigation(request.url, url)}
         onLoadStart={() => setState('loading')}
-        onLoadEnd={() => setState((s) => (s === 'error' ? s : 'ready'))}
+        onLoadEnd={() => {
+          setState((s) => (s === 'error' ? s : 'ready'));
+          onLoaded?.();
+        }}
         onError={() => setState('error')}
         onHttpError={() => setState('error')}
         onMessage={(event) => {
