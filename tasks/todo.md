@@ -70,7 +70,7 @@ Plan: [plan.md](plan.md) · Spec: [../SPEC.md](../SPEC.md)
   - Files: `apps/mobile/src/auth/apple.ts`, `google.ts`, `kakao.ts`, `login-screen.tsx`, `supabase/migrations/0002_profile_trigger.sql`
   - Deps: T8
 
-- [ ] **T10 로그아웃·계정 삭제** (S)
+- [x] **T10 로그아웃·계정 삭제** (S)
   - Acceptance: 설정 화면 로그아웃(세션·쿠키·`sf:v1:*` 삭제), 계정 삭제 2단계 확인 → `DELETE /me`가 사용자 데이터와 auth 사용자 삭제.
   - Verify: Vitest(삭제 후 데이터 0건), 수동: 삭제 후 같은 계정 로그인 시 새 사용자.
   - Files: `apps/web/app/settings/page.tsx`, `apps/api/src/me/me.service.ts`, `apps/mobile/src/auth/session.ts`

@@ -1,4 +1,5 @@
 import { toKstDate } from '@switchflow/shared';
+import Link from 'next/link';
 import { ApiError, apiGet } from '../lib/api';
 import { getAccessToken } from '../lib/session';
 import { SessionRequest } from '../components/session-request';
@@ -33,6 +34,7 @@ export default async function TodayPage() {
       <p>서버 기준 {today}</p>
       <p>{me.email ?? '로그인됨'}</p>
       <p>아직 미션이 없어요. 첫 미션을 만들어 보세요.</p>
+      <Link href="/settings">설정</Link>
     </main>
   );
 }

@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
 import { EmailLogin } from './src/auth/email-login';
 import { toSessionMessage } from './src/auth/session-message';
-import { supabase } from './src/auth/supabase';
+import { signOut } from './src/auth/sign-out';
 import { useSession } from './src/auth/use-session';
 import { WebViewHost, type WebViewHostHandle } from './src/webview-host';
 
@@ -43,7 +43,7 @@ export default function App() {
             url={WEB_URL}
             onMessage={(message) => {
               if (message.type === 'session.request') host.current?.post(toSessionMessage(session));
-              if (message.type === 'auth.logout') void supabase.auth.signOut();
+              if (message.type === 'auth.logout') void signOut();
             }}
           />
         </View>
