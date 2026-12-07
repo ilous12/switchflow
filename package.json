@@ -11,7 +11,9 @@
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "supabase": "supabase",
+    "db:test": "supabase test db"
   },
   "devDependencies": {
     "eslint": "^10.16.0",

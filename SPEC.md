@@ -115,11 +115,11 @@ docs/             → ADR, 운영 문서
 
 ```
 profiles        user_id PK→auth.users, status(active|suspended), notify_time(time, 기본 22:00), created_at
-missions        id, user_id, title, kind(count|binary|slots|steps), cadence(daily|weekly),
-                weekdays smallint[] (1=월…7=일; daily는 1..7), target int, unit text,
-                slots jsonb [{id,label,start:"HH:MM",end:"HH:MM"}], source(manual|health),
-                archived_at, created_at
-mission_versions mission_id, effective_from(kst date), 설정 스냅샷 jsonb   -- 규칙 9
+missions        id, user_id, title, kind(count|binary|slots|steps), source(manual|health), unit text,
+                created_on(kst date), archived_on(kst date, 이 날부터 비계획), created_at
+mission_versions mission_id, effective_from(kst date), cadence(daily|weekly),
+                weekdays smallint[] (1=월…7=일; daily는 빈 배열), target int,
+                slots jsonb [{id,label,start:"HH:MM",end:"HH:MM"}]   -- 설정의 단일 출처, 규칙 9
 checkins        id, mission_id, user_id, kst_date, slot_id null, value int, server_time timestamptz
                 -- append-only: UPDATE/DELETE 권한 없음 (RLS + 트리거)
 day_results     mission_id, kst_date, status(done|short|absent), total int, closed_at   -- PK(mission_id,kst_date), 불변
