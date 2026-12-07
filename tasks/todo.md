@@ -43,7 +43,7 @@ Plan: [plan.md](plan.md) · Spec: [../SPEC.md](../SPEC.md)
   - Files: `apps/web/next.config.ts`, `app/page.tsx`, `lib/api.ts`, `apps/web/Dockerfile`
   - Deps: T1
 
-- [ ] **T7 앱 뼈대 + 브리지 타입** (M)
+- [x] **T7 앱 뼈대 + 브리지 타입** (M)
   - Acceptance: Expo development build, WebView 호스트(로딩·실패 다시 시도·오프라인 배너), `packages/bridge`에 메시지 타입(`session.set`, `health.sync.*`, `push.permission.request`, `app.foreground`)과 검증.
   - Verify: iOS 시뮬레이터·Android 에뮬레이터에서 로컬 web 로드. 브리지 타입 단위 테스트.
   - Files: `apps/mobile/app/_layout.tsx`, `app/index.tsx`, `src/webview-host.tsx`, `packages/bridge/src/messages.ts`
