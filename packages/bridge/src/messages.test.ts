@@ -63,6 +63,9 @@ describe('web -> native', () => {
       type: 'push.permission.request',
     });
     expect(parseWebToNative(serialize({ type: 'auth.logout' }))).toEqual({ type: 'auth.logout' });
+    expect(parseWebToNative(serialize({ type: 'session.request' }))).toEqual({
+      type: 'session.request',
+    });
   });
 
   it('rejects native-only messages', () => {

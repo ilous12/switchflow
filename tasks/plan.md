@@ -51,7 +51,7 @@ T1 모노레포 ─┬─ T2 KST·계획한 날 ── T3 판정·스트릭 ─�
 **Checkpoint A** — build/test 통과, 앱이 로컬 웹을 웹뷰로 띄움
 
 ### Phase 2: Account
-- [ ] T8 이메일 로그인 → 웹뷰 세션 전달 → SSR이 api 인증 호출 (가장 위험한 연결, 먼저)
+- [x] T8 이메일 로그인 → 웹뷰 세션 전달 → SSR이 api 인증 호출 (가장 위험한 연결, 먼저)
 - [ ] T9 Apple·Google·Kakao 로그인
 - [ ] T10 로그아웃·계정 삭제
 

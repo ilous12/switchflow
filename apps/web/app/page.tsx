@@ -1,6 +1,7 @@
 import { toKstDate } from '@switchflow/shared';
 import { ApiError, apiGet } from '../lib/api';
 import { getAccessToken } from '../lib/session';
+import { SessionRequest } from '../components/session-request';
 
 /** 오늘 화면. 날짜는 기기 시각이 아니라 서버 시각(KST)으로 보여 준다. */
 export default async function TodayPage() {
@@ -39,6 +40,7 @@ export default async function TodayPage() {
 function Waiting() {
   return (
     <main aria-busy="true">
+      <SessionRequest />
       <p>로그인 정보를 확인하고 있어요…</p>
     </main>
   );

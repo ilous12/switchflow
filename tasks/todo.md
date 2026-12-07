@@ -58,7 +58,7 @@ Plan: [plan.md](plan.md) · Spec: [../SPEC.md](../SPEC.md)
 
 ## Phase 2: Account
 
-- [ ] **T8 이메일 로그인 → 웹뷰 세션 → SSR 인증 호출** (M) ⚠️ 고위험, 실기기 확인 필수
+- [x] **T8 이메일 로그인 → 웹뷰 세션 → SSR 인증 호출** (M) ⚠️ 고위험, 실기기 확인 필수
   - Acceptance: 네이티브 이메일 로그인 화면(진행 중·실패 상태) → `session.set` → web `POST /api/session`이 httpOnly 쿠키 저장 → SSR이 `GET /me`(api, JWT) 호출해 이메일 표시. 토큰 갱신 시 재전달.
   - Verify: Vitest(`/me` 401/200), iOS·Android 실기기에서 로그인 후 웹뷰에 본인 이메일 표시, 앱 재시작 시 세션 복원.
   - Files: `apps/mobile/src/auth/email-login.tsx`, `src/auth/session.ts`, `apps/web/app/api/session/route.ts`, `apps/api/src/me/me.controller.ts`

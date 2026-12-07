@@ -38,11 +38,14 @@ const HealthSyncRequest = z.object({
 });
 const PushPermissionRequest = z.object({ type: z.literal('push.permission.request') });
 const AuthLogout = z.object({ type: z.literal('auth.logout') });
+/** The web has no valid session cookie and asks native to send one. */
+const SessionRequest = z.object({ type: z.literal('session.request') });
 
 export const WebToNative = z.discriminatedUnion('type', [
   HealthSyncRequest,
   PushPermissionRequest,
   AuthLogout,
+  SessionRequest,
 ]);
 export type WebToNative = z.infer<typeof WebToNative>;
 

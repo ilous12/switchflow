@@ -13,7 +13,8 @@ export default function App() {
   const session = useSession();
   const host = useRef<WebViewHostHandle>(null);
 
-  // Re-send the access token whenever Supabase refreshes it.
+  // Push the access token when Supabase issues a new one (sign-in or refresh).
+  // Initial delivery happens when the web asks with session.request.
   useEffect(() => {
     if (session) host.current?.post(toSessionMessage(session));
   }, [session]);
@@ -40,8 +41,8 @@ export default function App() {
           <WebViewHost
             ref={host}
             url={WEB_URL}
-            onLoaded={() => host.current?.post(toSessionMessage(session))}
             onMessage={(message) => {
+              if (message.type === 'session.request') host.current?.post(toSessionMessage(session));
               if (message.type === 'auth.logout') void supabase.auth.signOut();
             }}
           />
