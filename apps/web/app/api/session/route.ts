@@ -4,6 +4,7 @@ import {
   parseSessionBody,
   sessionCookie,
   SESSION_COOKIE,
+  shouldUseSecureCookie,
 } from '../../../lib/session-cookie';
 
 /** 네이티브가 브리지로 넘긴 access token을 httpOnly 쿠키로 저장한다. */
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
     body.accessToken,
     body.expiresAt,
     new Date(),
-    process.env.NODE_ENV === 'production',
+    shouldUseSecureCookie(request.headers.get('host')),
   );
   (await cookies()).set(name, value, options);
   return new Response(null, { status: 204 });

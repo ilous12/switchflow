@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { isSameOrigin, parseSessionBody, sessionCookie, SESSION_COOKIE } from './session-cookie';
+import {
+  isSameOrigin,
+  parseSessionBody,
+  sessionCookie,
+  SESSION_COOKIE,
+  shouldUseSecureCookie,
+} from './session-cookie';
 
 describe('sessionCookie', () => {
   const now = new Date('2026-12-07T00:00:00Z');
@@ -48,4 +54,17 @@ describe('parseSessionBody', () => {
       expect(parseSessionBody(body)).toBeNull();
     },
   );
+});
+
+describe('shouldUseSecureCookie', () => {
+  it.each([
+    ['localhost:3000', false],
+    ['127.0.0.1:3100', false],
+    ['[::1]:3000', false],
+    ['web.switchflow.app', true],
+    ['localhost.evil.test', true],
+    [null, true],
+  ])('%s -> %s', (host, secure) => {
+    expect(shouldUseSecureCookie(host)).toBe(secure);
+  });
 });

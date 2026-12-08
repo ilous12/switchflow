@@ -28,6 +28,12 @@ export function sessionCookie(
   };
 }
 
+/** Secure 쿠키는 로컬 개발(http://localhost)에서만 끈다. 배포 환경은 항상 HTTPS다. */
+export function shouldUseSecureCookie(hostHeader: string | null): boolean {
+  const hostname = (hostHeader ?? '').replace(/:\d+$/, '');
+  return !['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+}
+
 /** 세션 쿠키를 쓰는 요청은 같은 출처에서만 받는다. */
 export function isSameOrigin(originHeader: string | null, hostHeader: string | null): boolean {
   if (!originHeader || !hostHeader) return false;
