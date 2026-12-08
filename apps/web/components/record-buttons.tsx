@@ -1,39 +1,45 @@
 'use client';
 
-import type { RecordCheckinResponse } from '@switchflow/shared';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { enqueue } from '../lib/pending-queue';
 import { formatServerTime, rejectionMessage } from '../lib/record-messages';
+import { PENDING_CHANGED, sendCheckin } from '../lib/send-checkin';
 
 type SendState =
   | { kind: 'idle' }
   | { kind: 'sending' }
   | { kind: 'saved'; serverTime: string }
+  | { kind: 'queued' }
   | { kind: 'failed'; message: string };
 
-/** 기록 한 건을 보낸다. 성공하면 서버가 정한 시각을 보여 주고 오늘 화면을 다시 그린다. */
-function useRecord(missionId: string) {
+/**
+ * 기록 한 건을 보낸다. 성공하면 서버가 정한 시각을 보여 주고 오늘 화면을 다시 그린다.
+ * 서버에 닿지 못하면 같은 clientId로 대기열에 넣어 나중에 다시 보낸다.
+ */
+function useRecord(missionId: string, title: string) {
   const router = useRouter();
   const [state, setState] = useState<SendState>({ kind: 'idle' });
 
   async function send(value: number) {
     setState({ kind: 'sending' });
-    try {
-      const response = await fetch('/api/checkins', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ clientId: crypto.randomUUID(), missionId, value }),
-      });
-      const body = (await response.json()) as RecordCheckinResponse | { code?: string };
-      if (!response.ok || !('checkin' in body)) {
-        const code = 'code' in body ? (body.code ?? null) : null;
-        setState({ kind: 'failed', message: rejectionMessage(code) });
-        return;
-      }
-      setState({ kind: 'saved', serverTime: body.checkin.serverTime });
+    const clientId = crypto.randomUUID();
+    const outcome = await sendCheckin({ clientId, missionId, value });
+    if (outcome.kind === 'saved') {
+      setState({ kind: 'saved', serverTime: outcome.response.checkin.serverTime });
       router.refresh();
-    } catch {
-      setState({ kind: 'failed', message: '네트워크에 연결하지 못했어요. 다시 시도해 주세요.' });
+    } else if (outcome.kind === 'network') {
+      enqueue(window.localStorage, {
+        clientId,
+        missionId,
+        value,
+        title,
+        queuedAt: new Date().toISOString(),
+      });
+      window.dispatchEvent(new Event(PENDING_CHANGED));
+      setState({ kind: 'queued' });
+    } else {
+      setState({ kind: 'failed', message: rejectionMessage(outcome.code) });
     }
   }
 
@@ -46,6 +52,7 @@ function SendStatus({ state }: { state: SendState }) {
       <p aria-live="polite">
         {state.kind === 'sending' && '등록하는 중…'}
         {state.kind === 'saved' && `등록됨 · 서버 시각 ${formatServerTime(state.serverTime)}`}
+        {state.kind === 'queued' && '연결되지 않아 대기 중이에요. 연결되면 다시 보낼게요.'}
       </p>
       {state.kind === 'failed' && <p role="alert">{state.message}</p>}
     </>
@@ -54,7 +61,7 @@ function SendStatus({ state }: { state: SendState }) {
 
 /** 했다 / 오늘은 안 함 */
 export function BinaryRecord({ missionId, title }: { missionId: string; title: string }) {
-  const { state, send, sending } = useRecord(missionId);
+  const { state, send, sending } = useRecord(missionId, title);
   return (
     <div>
       <button type="button" disabled={sending} onClick={() => send(1)} aria-label={`${title} 했다`}>
@@ -83,7 +90,7 @@ export function CountRecord({
   title: string;
   unit: string | null;
 }) {
-  const { state, send, sending } = useRecord(missionId);
+  const { state, send, sending } = useRecord(missionId, title);
   const [amount, setAmount] = useState('');
 
   function submit(event: FormEvent) {
@@ -140,7 +147,7 @@ export function SlotsRecord({
   slots: Array<{ id: string; label: string; start: string; end: string }>;
   checkedSlotIds: string[];
 }) {
-  const { state, send, sending } = useRecord(missionId);
+  const { state, send, sending } = useRecord(missionId, title);
   return (
     <div>
       <ul aria-label={`${title} 구간`}>

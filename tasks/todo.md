@@ -120,7 +120,7 @@ Plan: [plan.md](plan.md) · Spec: [../SPEC.md](../SPEC.md)
   - Files: `apps/api/src/closing/*`, `apps/api/src/streaks/streaks.service.ts`, `apps/web/app/missions/[id]/page.tsx`, `apps/web/components/calendar.tsx`
   - Deps: T13, T14, T15
 
-- [ ] **T17 localStorage 캐시·재전송 대기열** (M)
+- [x] **T17 localStorage 캐시·재전송 대기열** (M)
   - Acceptance: `sf:v1:snapshot:today`(서버 오늘과 다르면 폐기), `sf:v1:pending`(clientId 재전송, 성공/거절 시 제거, 대기 건수·마감 경고), `sf:v1:prefs`, 로그아웃 시 전체 삭제. 토큰 저장 없음.
   - Verify: Vitest(저장소 모듈), Playwright — 오프라인 기록 → 온라인 복귀 시 1건만 저장, 날짜 다른 스냅샷 미표시(SPEC §11-7).
   - Files: `apps/web/lib/local-store.ts`, `apps/web/lib/pending-queue.ts`, `apps/web/app/page.tsx`, `e2e/web/offline.spec.ts`

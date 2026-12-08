@@ -64,7 +64,7 @@ T1 모노레포 ─┬─ T2 KST·계획한 날 ── T3 판정·스트릭 ─�
 - [x] T14 weekly 미션(요일) + 설정 변경 다음 날 적용
 - [x] T15 slots 미션(구간 편집, OUT_OF_SLOT)
 - [x] T16 마감 작업 + 스트릭 + 미션 상세 달력
-- [ ] T17 localStorage 캐시·재전송 대기열
+- [x] T17 localStorage 캐시·재전송 대기열
 
 **Checkpoint C** — Playwright: 만들기→기록→마감→스트릭, 자정 경계·시간대 테스트 통과. 사람 검토.
 
