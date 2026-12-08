@@ -95,6 +95,8 @@ export interface TodayMission {
   target: number;
   unit: string | null;
   slots: SlotInput[];
+  /** 완료로 이어진 계획한 날 수. 오늘은 완료했을 때만 센다. */
+  streak: number;
   progress: {
     /** 마감 전이므로 기록이 없으면 'pending'(아직 결석 아님). */
     status: 'pending' | 'short' | 'done';
@@ -163,4 +165,20 @@ export interface MissionDetail {
   current: MissionSettings;
   /** 내일부터 적용될 수정분 (없으면 null) */
   pending: (MissionSettings & { effectiveFrom: string }) | null;
+}
+
+export interface MissionHistory {
+  id: string;
+  title: string;
+  kind: CreateMissionInput['kind'];
+  today: string;
+  month: string;
+  streak: number;
+  days: Array<{
+    day: string;
+    /** 1=월 … 7=일 */
+    weekday: number;
+    status: 'done' | 'short' | 'absent' | 'not_planned' | 'pending' | 'upcoming';
+    total: number;
+  }>;
 }

@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { CreateMissionInput, UpdateMissionRequest } from '@switchflow/shared';
 import { CurrentUser } from '../common/auth.guard.js';
 import type { AuthUser } from '../common/jwt-verifier.js';
@@ -20,6 +30,19 @@ export class MissionsController {
   @Get('missions/:id')
   detail(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.missions.detail(user.id, id);
+  }
+
+  /** ?month=YYYY-MM (생략하면 서버 기준 이번 달) */
+  @Get('missions/:id/history')
+  history(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('month') month: string | undefined,
+  ) {
+    if (month !== undefined && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+      throw new BadRequestException({ code: 'VALIDATION_FAILED' });
+    }
+    return this.missions.monthHistory(user.id, id, month);
   }
 
   @Patch('missions/:id')

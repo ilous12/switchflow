@@ -1,11 +1,16 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import {
   addDays,
+  computeStreak,
+  dayTotal,
   isPlannedDay,
+  kstWeekday,
+  type MissionHistory,
   mergeMissionEdit,
   type MissionDetail,
   type MissionSettings,
   type UpdateMissionRequest,
+  kstDate,
   judgeDay,
   toKstDate,
   type CreateMissionInput,
@@ -13,6 +18,7 @@ import {
   type TodayResponse,
 } from '@switchflow/shared';
 import { Clock } from '../common/clock.js';
+import { DayHistoryService } from '../streaks/day-history.service.js';
 import { SupabaseAdmin } from '../supabase/supabase-admin.js';
 import {
   currentVersion,
@@ -27,6 +33,7 @@ export class MissionsService {
   constructor(
     private readonly supabase: SupabaseAdmin,
     private readonly store: MissionStore,
+    private readonly history: DayHistoryService,
     private readonly clock: Clock,
   ) {}
 
@@ -59,14 +66,24 @@ export class MissionsService {
       this.store.checkinsOn(userId, today),
     ]);
 
+    const history = await this.history.load(userId, missions, suspensions, today);
+
     const planned = missions.flatMap((m): TodayMission[] => {
-      if (!isPlannedDay(toPlanInput(m, suspensions), today)) return [];
+      const plan = toPlanInput(m, suspensions);
+      if (!isPlannedDay(plan, today)) return [];
       const version = currentVersion(m.mission_versions, today)!;
       const mine = checkins.filter((c) => c.mission_id === m.id);
       const values = mine.map((c) => ({ value: c.value, slotId: c.slot_id }));
       const status = judgeDay(
         { kind: m.kind, target: version.target, slots: version.slots },
         values,
+      );
+      const days = history.get(m.id)!;
+      const streak = computeStreak(
+        plan,
+        today,
+        status === 'done',
+        (day) => days.get(day)?.status ?? 'absent',
       );
       return [
         {
@@ -77,12 +94,10 @@ export class MissionsService {
           target: version.target,
           unit: m.unit,
           slots: version.slots.map(({ id, label, start, end }) => ({ id, label, start, end })),
+          streak,
           progress: {
             status: status === 'absent' ? 'pending' : status,
-            total:
-              m.kind === 'steps'
-                ? Math.max(0, ...values.map((v) => v.value))
-                : values.reduce((sum, v) => sum + v.value, 0),
+            total: dayTotal(m.kind, values),
             checkedSlotIds: [
               ...new Set(mine.filter((c) => c.value > 0 && c.slot_id).map((c) => c.slot_id!)),
             ],
@@ -93,6 +108,74 @@ export class MissionsService {
     });
 
     return { serverTime: now.toISOString(), kstDate: today, missions: planned };
+  }
+
+  /** 한 달 달력: 날마다 완료·미달·결석·계획 없음·오늘·앞으로, 그리고 현재 스트릭. */
+  async monthHistory(
+    userId: string,
+    missionId: string,
+    requestedMonth: string | undefined,
+  ): Promise<MissionHistory> {
+    const mission = await this.store.mission(userId, missionId);
+    if (!mission) throw new NotFoundException({ code: 'MISSION_NOT_FOUND' });
+    const now = this.clock.now();
+    const today = toKstDate(now);
+    const [suspensions, todayCheckins] = await Promise.all([
+      this.store.suspensions(userId),
+      this.store.checkinsOn(userId, today),
+    ]);
+    const history = (await this.history.load(userId, [mission], suspensions, today)).get(
+      mission.id,
+    )!;
+    const plan = toPlanInput(mission, suspensions);
+    const month = requestedMonth ?? today.slice(0, 7);
+
+    const values = todayCheckins
+      .filter((c) => c.mission_id === mission.id)
+      .map((c) => ({ value: c.value, slotId: c.slot_id }));
+    const todayVersion = currentVersion(mission.mission_versions, today);
+    const todayStatus = todayVersion
+      ? judgeDay(
+          { kind: mission.kind, target: todayVersion.target, slots: todayVersion.slots },
+          values,
+        )
+      : 'absent';
+    const streak = computeStreak(
+      plan,
+      today,
+      todayStatus === 'done',
+      (day) => history.get(day)?.status ?? 'absent',
+    );
+
+    const first = kstDate(`${month}-01`);
+    const days: MissionHistory['days'] = [];
+    for (let day = first; day.startsWith(month); day = addDays(day, 1)) {
+      const planned = isPlannedDay(plan, day);
+      if (day > today)
+        days.push({
+          day,
+          weekday: kstWeekday(day),
+          status: planned ? 'upcoming' : 'not_planned',
+          total: 0,
+        });
+      else if (day === today)
+        days.push({
+          day,
+          weekday: kstWeekday(day),
+          status: planned ? (todayStatus === 'absent' ? 'pending' : todayStatus) : 'not_planned',
+          total: dayTotal(mission.kind, values),
+        });
+      else {
+        const r = history.get(day);
+        days.push({
+          day,
+          weekday: kstWeekday(day),
+          status: planned && r ? r.status : 'not_planned',
+          total: r?.total ?? 0,
+        });
+      }
+    }
+    return { id: mission.id, title: mission.title, kind: mission.kind, today, month, streak, days };
   }
 
   /** 오늘 적용 중인 설정과, 있으면 내일부터 적용될 수정분. */
