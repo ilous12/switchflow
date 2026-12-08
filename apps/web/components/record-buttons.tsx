@@ -2,21 +2,21 @@
 
 import type { RecordCheckinResponse } from '@switchflow/shared';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { formatServerTime, rejectionMessage } from '../lib/record-messages';
 
-type State =
+type SendState =
   | { kind: 'idle' }
   | { kind: 'sending' }
   | { kind: 'saved'; serverTime: string }
   | { kind: 'failed'; message: string };
 
-/** 했다/안 함 기록. 성공하면 서버가 정한 시각을 보여 준다. */
-export function BinaryRecord({ missionId, title }: { missionId: string; title: string }) {
+/** 기록 한 건을 보낸다. 성공하면 서버가 정한 시각을 보여 주고 오늘 화면을 다시 그린다. */
+function useRecord(missionId: string) {
   const router = useRouter();
-  const [state, setState] = useState<State>({ kind: 'idle' });
+  const [state, setState] = useState<SendState>({ kind: 'idle' });
 
-  async function send(value: 0 | 1) {
+  async function send(value: number) {
     setState({ kind: 'sending' });
     try {
       const response = await fetch('/api/checkins', {
@@ -26,10 +26,8 @@ export function BinaryRecord({ missionId, title }: { missionId: string; title: s
       });
       const body = (await response.json()) as RecordCheckinResponse | { code?: string };
       if (!response.ok || !('checkin' in body)) {
-        setState({
-          kind: 'failed',
-          message: rejectionMessage('code' in body ? (body.code ?? null) : null),
-        });
+        const code = 'code' in body ? (body.code ?? null) : null;
+        setState({ kind: 'failed', message: rejectionMessage(code) });
         return;
       }
       setState({ kind: 'saved', serverTime: body.checkin.serverTime });
@@ -39,7 +37,24 @@ export function BinaryRecord({ missionId, title }: { missionId: string; title: s
     }
   }
 
-  const sending = state.kind === 'sending';
+  return { state, send, sending: state.kind === 'sending' };
+}
+
+function SendStatus({ state }: { state: SendState }) {
+  return (
+    <>
+      <p aria-live="polite">
+        {state.kind === 'sending' && '등록하는 중…'}
+        {state.kind === 'saved' && `등록됨 · 서버 시각 ${formatServerTime(state.serverTime)}`}
+      </p>
+      {state.kind === 'failed' && <p role="alert">{state.message}</p>}
+    </>
+  );
+}
+
+/** 했다 / 오늘은 안 함 */
+export function BinaryRecord({ missionId, title }: { missionId: string; title: string }) {
+  const { state, send, sending } = useRecord(missionId);
   return (
     <div>
       <button type="button" disabled={sending} onClick={() => send(1)} aria-label={`${title} 했다`}>
@@ -53,11 +68,62 @@ export function BinaryRecord({ missionId, title }: { missionId: string; title: s
       >
         안 함
       </button>
-      <p aria-live="polite">
-        {state.kind === 'sending' && '등록하는 중…'}
-        {state.kind === 'saved' && `등록됨 · 서버 시각 ${formatServerTime(state.serverTime)}`}
-      </p>
-      {state.kind === 'failed' && <p role="alert">{state.message}</p>}
+      <SendStatus state={state} />
+    </div>
+  );
+}
+
+/** +1 또는 숫자 입력. 0을 보내면 "오늘은 안 함"(출석·미달)이다. */
+export function CountRecord({
+  missionId,
+  title,
+  unit,
+}: {
+  missionId: string;
+  title: string;
+  unit: string | null;
+}) {
+  const { state, send, sending } = useRecord(missionId);
+  const [amount, setAmount] = useState('');
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const value = Number(amount);
+    if (!Number.isInteger(value) || value < 0) return;
+    void send(value).then(() => setAmount(''));
+  }
+
+  return (
+    <div>
+      <button
+        type="button"
+        disabled={sending}
+        onClick={() => send(1)}
+        aria-label={`${title} 1${unit ?? ''} 더하기`}
+      >
+        +1
+      </button>
+      <form onSubmit={submit}>
+        <label>
+          <span>{title} 직접 입력</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={1}
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+        </label>
+        <button
+          type="submit"
+          disabled={sending || amount === ''}
+          aria-label={`${title} 입력한 만큼 더하기`}
+        >
+          더하기
+        </button>
+      </form>
+      <SendStatus state={state} />
     </div>
   );
 }

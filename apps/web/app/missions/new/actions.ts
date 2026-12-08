@@ -1,8 +1,9 @@
 'use server';
 
-import { CreateMissionInput, type CreateMissionRequest } from '@switchflow/shared';
+import { CreateMissionInput } from '@switchflow/shared';
 import { redirect } from 'next/navigation';
 import { apiPost, ApiError } from '../../../lib/api';
+import { toCreateMissionRequest } from '../../../lib/mission-form';
 import { getAccessToken } from '../../../lib/session';
 
 export interface CreateMissionState {
@@ -13,14 +14,19 @@ export async function createMission(
   _prev: CreateMissionState,
   formData: FormData,
 ): Promise<CreateMissionState> {
-  const body: CreateMissionRequest = {
-    title: String(formData.get('title') ?? ''),
-    kind: 'binary',
-    cadence: 'daily',
-  };
+  const body = toCreateMissionRequest(formData);
   // Check early for a friendly message; the API validates again and owns normalization.
-  if (!CreateMissionInput.safeParse(body).success) {
-    return { message: '이름을 1~50자로 입력해 주세요.' };
+  const check = CreateMissionInput.safeParse(body);
+  if (!check.success) {
+    const field = check.error.issues[0]?.path[0];
+    return {
+      message:
+        field === 'target'
+          ? '목표는 1 이상의 정수로 입력해 주세요.'
+          : field === 'unit'
+            ? '단위는 10자 이하로 입력해 주세요.'
+            : '이름을 1~50자로 입력해 주세요.',
+    };
   }
 
   const token = await getAccessToken();

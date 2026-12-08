@@ -1,6 +1,6 @@
 import type { TodayResponse } from '@switchflow/shared';
 import Link from 'next/link';
-import { BinaryRecord } from '../components/record-buttons';
+import { BinaryRecord, CountRecord } from '../components/record-buttons';
 import { SessionRequest } from '../components/session-request';
 import { ApiError, apiGet } from '../lib/api';
 import { getAccessToken } from '../lib/session';
@@ -34,7 +34,15 @@ export default async function TodayPage() {
           {today.missions.map((m) => (
             <li key={m.id}>
               <span>{m.title}</span> <span>{STATUS_LABEL[m.progress.status]}</span>
+              {m.kind === 'count' && (
+                <span>
+                  {' '}
+                  {m.progress.total}/{m.target}
+                  {m.unit ?? ''}
+                </span>
+              )}
               {m.kind === 'binary' && <BinaryRecord missionId={m.id} title={m.title} />}
+              {m.kind === 'count' && <CountRecord missionId={m.id} title={m.title} unit={m.unit} />}
             </li>
           ))}
         </ul>

@@ -96,7 +96,7 @@ Plan: [plan.md](plan.md) · Spec: [../SPEC.md](../SPEC.md)
   - Files: `packages/shared/src/contracts/checkins.ts`, `apps/api/src/checkins/*`, `apps/web/components/record-sheet.tsx`
   - Deps: T11
 
-- [ ] **T13 count 미션** (S)
+- [x] **T13 count 미션** (S)
   - Acceptance: 목표·단위 입력, +1·값 입력, 오늘 진행도(합계/목표).
   - Verify: Vitest·Playwright: +1 세 번 → 3/8 표시.
   - Files: `apps/web/app/missions/new/page.tsx`, `apps/web/components/record-sheet.tsx`, `apps/web/components/mission-row.tsx`
