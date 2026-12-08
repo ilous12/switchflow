@@ -90,7 +90,7 @@ Plan: [plan.md](plan.md) · Spec: [../SPEC.md](../SPEC.md)
   - Files: `packages/shared/src/contracts/missions.ts`, `apps/api/src/missions/*`, `apps/web/app/missions/new/page.tsx`, `apps/web/app/page.tsx`
   - Deps: T3, T8
 
-- [ ] **T12 기록 등록** (M)
+- [x] **T12 기록 등록** (M)
   - Acceptance: `POST /checkins {clientId, missionId, value, slotId?}` → 서버 시각·`kst_date` 귀속, 응답에 성공/실패·서버 시각. 거절: `NOT_PLANNED_DAY`, `ACCOUNT_SUSPENDED`(자리만), 검증 오류. 같은 `clientId` 멱등. 기록 시트(했다/안 함, 전송 중·성공·실패).
   - Verify: Vitest — Clock을 23:59:59/00:00:00 KST로 고정해 귀속 확인, 멱등, 기기 시간대 무관(SPEC §11-1, 6).
   - Files: `packages/shared/src/contracts/checkins.ts`, `apps/api/src/checkins/*`, `apps/web/components/record-sheet.tsx`

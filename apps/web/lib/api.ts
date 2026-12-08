@@ -18,7 +18,10 @@ async function apiRequest(
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
-  if (!response.ok) throw new ApiError(response.status, path);
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { code?: unknown } | null;
+    throw new ApiError(response.status, path, typeof body?.code === 'string' ? body.code : null);
+  }
   return response;
 }
 
@@ -42,6 +45,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     path: string,
+    /** API가 돌려준 거절 사유 code (예: NOT_PLANNED_DAY) */
+    readonly code: string | null = null,
   ) {
     super(`API ${path} responded ${status}`);
   }

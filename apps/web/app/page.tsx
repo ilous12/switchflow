@@ -1,5 +1,6 @@
 import type { TodayResponse } from '@switchflow/shared';
 import Link from 'next/link';
+import { BinaryRecord } from '../components/record-buttons';
 import { SessionRequest } from '../components/session-request';
 import { ApiError, apiGet } from '../lib/api';
 import { getAccessToken } from '../lib/session';
@@ -31,7 +32,10 @@ export default async function TodayPage() {
       ) : (
         <ul>
           {today.missions.map((m) => (
-            <li key={m.id}>{m.title}</li>
+            <li key={m.id}>
+              <span>{m.title}</span> <span>{STATUS_LABEL[m.progress.status]}</span>
+              {m.kind === 'binary' && <BinaryRecord missionId={m.id} title={m.title} />}
+            </li>
           ))}
         </ul>
       )}
@@ -40,6 +44,12 @@ export default async function TodayPage() {
     </main>
   );
 }
+
+const STATUS_LABEL = {
+  pending: '아직 기록 없음',
+  short: '미달',
+  done: '완료',
+} as const;
 
 function Waiting() {
   return (
