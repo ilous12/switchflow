@@ -114,7 +114,7 @@ Plan: [plan.md](plan.md) · Spec: [../SPEC.md](../SPEC.md)
   - Files: `packages/shared/src/contracts/missions.ts`, `apps/api/src/checkins/checkins.service.ts`, `apps/web/components/slot-editor.tsx`, `apps/web/components/record-sheet.tsx`
   - Deps: T12
 
-- [ ] **T16 마감 작업 + 스트릭 + 미션 상세** (M)
+- [x] **T16 마감 작업 + 스트릭 + 미션 상세** (M)
   - Acceptance: `POST /internal/closing`(OIDC 또는 로컬 시크릿) — 전날(및 누락된 날) 계획한 미션마다 `day_results` 확정, 멱등. 오늘 화면·상세에 스트릭, 상세 달력(완료·미달·결석·계획 없음·오늘).
   - Verify: Vitest — 결석→0, 미달→0, 다른 미션 영향 없음, 두 번 실행해도 결과 동일(SPEC §11-3·4). Playwright: 상세 달력 표시.
   - Files: `apps/api/src/closing/*`, `apps/api/src/streaks/streaks.service.ts`, `apps/web/app/missions/[id]/page.tsx`, `apps/web/components/calendar.tsx`

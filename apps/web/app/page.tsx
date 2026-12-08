@@ -33,7 +33,8 @@ export default async function TodayPage() {
         <ul>
           {today.missions.map((m) => (
             <li key={m.id}>
-              <span>{m.title}</span> <span>{STATUS_LABEL[m.progress.status]}</span>
+              <Link href={`/missions/${m.id}`}>{m.title}</Link>{' '}
+              <span>{STATUS_LABEL[m.progress.status]}</span> <span>연속 {m.streak}일</span>
               {m.kind === 'count' && (
                 <span>
                   {' '}
