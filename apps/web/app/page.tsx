@@ -41,6 +41,9 @@ export default async function TodayPage() {
                   {m.unit ?? ''}
                 </span>
               )}
+              <Link href={`/missions/${m.id}/edit`} aria-label={`${m.title} 수정`}>
+                수정
+              </Link>
               {m.kind === 'binary' && <BinaryRecord missionId={m.id} title={m.title} />}
               {m.kind === 'count' && <CountRecord missionId={m.id} title={m.title} unit={m.unit} />}
             </li>

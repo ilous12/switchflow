@@ -2,7 +2,7 @@ import 'server-only';
 
 /** SSR·Route Handler에서 NestJS API를 부른다. 클라이언트 번들에는 포함되지 않는다. */
 async function apiRequest(
-  method: 'GET' | 'POST' | 'DELETE',
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
   path: string,
   token: string | undefined,
   body?: unknown,
@@ -35,6 +35,14 @@ export async function apiPost<T>(
   init: { token?: string } = {},
 ): Promise<T> {
   return (await (await apiRequest('POST', path, init.token, body)).json()) as T;
+}
+
+export async function apiPatch<T>(
+  path: string,
+  body: unknown,
+  init: { token?: string } = {},
+): Promise<T> {
+  return (await (await apiRequest('PATCH', path, init.token, body)).json()) as T;
 }
 
 export async function apiDelete(path: string, init: { token?: string } = {}): Promise<void> {

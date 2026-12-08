@@ -102,7 +102,7 @@ Plan: [plan.md](plan.md) · Spec: [../SPEC.md](../SPEC.md)
   - Files: `apps/web/app/missions/new/page.tsx`, `apps/web/components/record-sheet.tsx`, `apps/web/components/mission-row.tsx`
   - Deps: T12
 
-- [ ] **T14 weekly 미션 + 설정 변경 다음 날 적용** (M)
+- [x] **T14 weekly 미션 + 설정 변경 다음 날 적용** (M)
   - Acceptance: 요일 1~7 선택, 비계획일 기록 거절, 오늘 화면에 오늘 계획한 미션만. 수정 시 `mission_versions`에 다음 KST 날짜 effective로 저장, "내일부터 적용" 안내.
   - Verify: Vitest — 월·수·금 미션 화요일 기록 거절(SPEC §11-2), 수정 당일 판정은 기존 설정.
   - Files: `apps/api/src/missions/missions.service.ts`, `apps/api/src/checkins/checkins.service.ts`, `apps/web/app/missions/[id]/edit/page.tsx`, `apps/web/components/weekday-picker.tsx`
