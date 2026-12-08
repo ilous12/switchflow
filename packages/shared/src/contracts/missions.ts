@@ -94,6 +94,15 @@ export interface TodayMission {
   cadence: 'daily' | 'weekly';
   target: number;
   unit: string | null;
+  slots: SlotInput[];
+  progress: {
+    /** 마감 전이므로 기록이 없으면 'pending'(아직 결석 아님). */
+    status: 'pending' | 'short' | 'done';
+    /** count: 합계, steps: 최대값, binary/slots: 체크 수 */
+    total: number;
+    checkedSlotIds: string[];
+    recordCount: number;
+  };
 }
 
 export interface TodayResponse {
