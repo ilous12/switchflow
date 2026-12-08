@@ -17,7 +17,7 @@ export default async function EditMissionPage({ params }: { params: Promise<{ id
     if (error instanceof ApiError && (error.status === 404 || error.status === 400)) notFound();
     throw error;
   }
-  if (mission.kind !== 'binary' && mission.kind !== 'count') notFound();
+  if (mission.kind === 'steps') notFound();
 
   return (
     <main>

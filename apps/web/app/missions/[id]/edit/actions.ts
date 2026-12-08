@@ -28,7 +28,9 @@ export async function editMission(
     );
   } catch (error) {
     if (error instanceof ApiError && error.status === 400) {
-      return { message: '입력한 내용을 확인해 주세요. 요일은 하나 이상 골라야 해요.' };
+      return {
+        message: '입력한 내용을 확인해 주세요. 요일은 하나 이상, 구간은 겹치지 않게 정해야 해요.',
+      };
     }
     if (error instanceof ApiError && error.status === 404) {
       return { message: '미션을 찾을 수 없어요.' };

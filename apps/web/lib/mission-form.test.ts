@@ -101,3 +101,37 @@ describe('toUpdateMissionRequest', () => {
     ).toEqual({ title: '운동', cadence: 'weekly', weekdays: [2] });
   });
 });
+
+describe('slots', () => {
+  const slotRows = (): Array<[string, string]> => [
+    ['slotId', 'am'],
+    ['slotLabel', '오전'],
+    ['slotStart', '00:00'],
+    ['slotEnd', '12:00'],
+    ['slotId', 'pm'],
+    ['slotLabel', '오후'],
+    ['slotStart', '12:00'],
+    ['slotEnd', '00:00'],
+  ];
+
+  it('create reads slot rows in order; end 00:00 means midnight', () => {
+    expect(
+      toCreateMissionRequest(form([['title', '카톡'], ['kind', 'slots'], ...slotRows()])),
+    ).toEqual({
+      title: '카톡',
+      kind: 'slots',
+      cadence: 'daily',
+      weekdays: [],
+      slots: [
+        { id: 'am', label: '오전', start: '00:00', end: '12:00' },
+        { id: 'pm', label: '오후', start: '12:00', end: '24:00' },
+      ],
+    });
+  });
+
+  it('edit sends the slots for a slots mission', () => {
+    expect(
+      toUpdateMissionRequest(form([['title', '카톡'], ...slotRows()]), 'slots').slots,
+    ).toHaveLength(2);
+  });
+});

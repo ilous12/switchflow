@@ -1,6 +1,6 @@
 import type { TodayResponse } from '@switchflow/shared';
 import Link from 'next/link';
-import { BinaryRecord, CountRecord } from '../components/record-buttons';
+import { BinaryRecord, CountRecord, SlotsRecord } from '../components/record-buttons';
 import { SessionRequest } from '../components/session-request';
 import { ApiError, apiGet } from '../lib/api';
 import { getAccessToken } from '../lib/session';
@@ -46,6 +46,14 @@ export default async function TodayPage() {
               </Link>
               {m.kind === 'binary' && <BinaryRecord missionId={m.id} title={m.title} />}
               {m.kind === 'count' && <CountRecord missionId={m.id} title={m.title} unit={m.unit} />}
+              {m.kind === 'slots' && (
+                <SlotsRecord
+                  missionId={m.id}
+                  title={m.title}
+                  slots={m.slots}
+                  checkedSlotIds={m.progress.checkedSlotIds}
+                />
+              )}
             </li>
           ))}
         </ul>

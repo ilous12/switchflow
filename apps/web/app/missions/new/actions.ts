@@ -23,11 +23,13 @@ export async function createMission(
       message:
         field === 'target'
           ? '목표는 1 이상의 정수로 입력해 주세요.'
-          : field === 'weekdays'
-            ? '요일을 하나 이상 골라 주세요.'
-            : field === 'unit'
-              ? '단위는 10자 이하로 입력해 주세요.'
-              : '이름을 1~50자로 입력해 주세요.',
+          : field === 'slots'
+            ? '구간 이름과 시간을 확인해 주세요. 구간끼리 겹치면 안 돼요.'
+            : field === 'weekdays'
+              ? '요일을 하나 이상 골라 주세요.'
+              : field === 'unit'
+                ? '단위는 10자 이하로 입력해 주세요.'
+                : '이름을 1~50자로 입력해 주세요.',
     };
   }
 

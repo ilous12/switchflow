@@ -13,7 +13,7 @@ export function EditForm({
   defaults,
 }: {
   missionId: string;
-  kind: 'binary' | 'count';
+  kind: 'binary' | 'count' | 'slots';
   defaults: MissionSettings;
 }) {
   const [state, action, pending] = useActionState(editMission.bind(null, missionId, kind), initial);

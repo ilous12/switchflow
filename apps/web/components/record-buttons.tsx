@@ -127,3 +127,39 @@ export function CountRecord({
     </div>
   );
 }
+
+/** 지금 구간에 체크한다. 어느 구간인지는 서버 시각으로 정해진다. */
+export function SlotsRecord({
+  missionId,
+  title,
+  slots,
+  checkedSlotIds,
+}: {
+  missionId: string;
+  title: string;
+  slots: Array<{ id: string; label: string; start: string; end: string }>;
+  checkedSlotIds: string[];
+}) {
+  const { state, send, sending } = useRecord(missionId);
+  return (
+    <div>
+      <ul aria-label={`${title} 구간`}>
+        {slots.map((slot) => (
+          <li key={slot.id}>
+            {slot.label} {slot.start}–{slot.end}{' '}
+            {checkedSlotIds.includes(slot.id) ? '✓ 체크함' : '아직'}
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        disabled={sending}
+        onClick={() => send(1)}
+        aria-label={`${title} 지금 구간 체크`}
+      >
+        지금 구간 체크
+      </button>
+      <SendStatus state={state} />
+    </div>
+  );
+}

@@ -108,7 +108,7 @@ Plan: [plan.md](plan.md) · Spec: [../SPEC.md](../SPEC.md)
   - Files: `apps/api/src/missions/missions.service.ts`, `apps/api/src/checkins/checkins.service.ts`, `apps/web/app/missions/[id]/edit/page.tsx`, `apps/web/components/weekday-picker.tsx`
   - Deps: T12
 
-- [ ] **T15 slots 미션** (M)
+- [x] **T15 slots 미션** (M)
   - Acceptance: 구간 편집(이름, 시작–끝, 기본 템플릿 오전/오후, 겹침·빈틈 검증), 현재 구간 체크, `OUT_OF_SLOT` 거절.
   - Verify: Vitest — 구간 경계 시각, 겹침 검증. Playwright: 오전 체크 후 오후 구간 미체크 표시.
   - Files: `packages/shared/src/contracts/missions.ts`, `apps/api/src/checkins/checkins.service.ts`, `apps/web/components/slot-editor.tsx`, `apps/web/components/record-sheet.tsx`

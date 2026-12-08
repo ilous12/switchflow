@@ -2,10 +2,17 @@
 
 import type { MissionSettings } from '@switchflow/shared';
 import { useState } from 'react';
+import { SlotEditor } from './slot-editor';
 
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'] as const;
 
-type Kind = 'binary' | 'count';
+type Kind = 'binary' | 'count' | 'slots';
+
+const KIND_LABEL: Record<Kind, string> = {
+  binary: '했다 / 안 했다',
+  count: '숫자 채우기',
+  slots: '구간마다 체크',
+};
 
 /**
  * 미션 만들기·수정에서 함께 쓰는 입력란.
@@ -34,9 +41,7 @@ export function MissionFields({
       />
 
       {lockedKind ? (
-        <p>
-          기록 방식: {lockedKind === 'count' ? '숫자 채우기' : '했다 / 안 했다'} (바꿀 수 없어요)
-        </p>
+        <p>기록 방식: {KIND_LABEL[lockedKind]} (바꿀 수 없어요)</p>
       ) : (
         <fieldset>
           <legend>기록 방식</legend>
@@ -59,6 +64,16 @@ export function MissionFields({
               onChange={() => setKind('count')}
             />
             숫자 채우기
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="kind"
+              value="slots"
+              checked={kind === 'slots'}
+              onChange={() => setKind('slots')}
+            />
+            구간마다 체크
           </label>
         </fieldset>
       )}
@@ -86,6 +101,8 @@ export function MissionFields({
           />
         </>
       )}
+
+      {kind === 'slots' && <SlotEditor defaults={defaults?.slots} />}
 
       <fieldset>
         <legend>언제 하나요?</legend>
