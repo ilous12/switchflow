@@ -84,7 +84,7 @@ Plan: [plan.md](plan.md) · Spec: [../SPEC.md](../SPEC.md)
 
 ## Phase 3: Missions & Checkins
 
-- [ ] **T11 binary 매일 미션 만들기 + 오늘 목록** (M)
+- [x] **T11 binary 매일 미션 만들기 + 오늘 목록** (M)
   - Acceptance: `POST/GET /missions`(zod 계약은 shared), 미션 만들기 화면(이름, binary, daily), 오늘 화면 목록·비어 있음 상태.
   - Verify: Vitest 통합(로컬 Supabase), Playwright: 미션 만들기 → 목록 표시.
   - Files: `packages/shared/src/contracts/missions.ts`, `apps/api/src/missions/*`, `apps/web/app/missions/new/page.tsx`, `apps/web/app/page.tsx`
