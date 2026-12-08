@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - e2e
 
 # Dependency build scripts are blocked unless listed here.
 allowBuilds:

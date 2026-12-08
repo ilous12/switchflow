@@ -15,7 +15,8 @@
     "supabase": "supabase",
     "db:test": "supabase test db",
     "e2e": "pnpm --filter @switchflow/e2e e2e",
-    "test:int": "pnpm --filter @switchflow/api test:int"
+    "test:int": "pnpm --filter @switchflow/api test:int",
+    "check": "turbo run typecheck lint test"
   },
   "devDependencies": {
     "eslint": "^10.16.0",
