@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CreateMissionInput } from './missions.js';
+import { CreateMissionInput, mergeMissionEdit, UpdateMissionRequest } from './missions.js';
 
 const base = { title: '저녁 굶기', kind: 'binary', cadence: 'daily', weekdays: [] } as const;
 
@@ -108,5 +108,55 @@ describe('CreateMissionRequest vs normalized output', () => {
   it('the normalized output is not a valid request body (send the raw request instead)', () => {
     const output = CreateMissionInput.parse({ title: 'a', kind: 'binary', cadence: 'daily' });
     expect(CreateMissionInput.safeParse(output).success).toBe(false);
+  });
+});
+
+describe('mergeMissionEdit', () => {
+  const current = {
+    title: '운동',
+    unit: null,
+    cadence: 'daily' as const,
+    weekdays: [],
+    target: 1,
+    slots: [],
+  };
+
+  it('applies a partial patch and normalizes with creation rules', () => {
+    const result = mergeMissionEdit('binary', current, { cadence: 'weekly', weekdays: [5, 1] });
+    expect(result.success && result.data).toMatchObject({
+      cadence: 'weekly',
+      weekdays: [1, 5],
+      target: 1,
+    });
+  });
+
+  it('a title-only edit of a weekly mission keeps its weekdays', () => {
+    const weekly = { ...current, cadence: 'weekly' as const, weekdays: [2, 4] };
+    const result = mergeMissionEdit('binary', weekly, { title: '산책' });
+    expect(result.success && result.data).toMatchObject({ title: '산책', weekdays: [2, 4] });
+  });
+
+  it('switching to daily clears weekdays', () => {
+    const weekly = { ...current, cadence: 'weekly' as const, weekdays: [1, 3] };
+    const result = mergeMissionEdit('binary', weekly, { cadence: 'daily' });
+    expect(result.success && result.data.weekdays).toEqual([]);
+  });
+
+  it('rejects an edit that would be invalid on creation', () => {
+    expect(mergeMissionEdit('binary', current, { cadence: 'weekly', weekdays: [] }).success).toBe(
+      false,
+    );
+    expect(mergeMissionEdit('count', { ...current, target: 8 }, { target: 0 }).success).toBe(false);
+  });
+
+  it('keeps or clears the unit', () => {
+    const withUnit = { ...current, unit: '잔', target: 8 };
+    expect(mergeMissionEdit('count', withUnit, {}).data?.unit).toBe('잔');
+    expect(mergeMissionEdit('count', withUnit, { unit: null }).data?.unit).toBeNull();
+  });
+
+  it('the request schema refuses unknown fields such as kind', () => {
+    expect(UpdateMissionRequest.safeParse({ kind: 'count' }).success).toBe(false);
+    expect(UpdateMissionRequest.safeParse({ title: 'x' }).success).toBe(true);
   });
 });

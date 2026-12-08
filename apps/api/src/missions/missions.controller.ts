@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
-import { CreateMissionInput } from '@switchflow/shared';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import { CreateMissionInput, UpdateMissionRequest } from '@switchflow/shared';
 import { CurrentUser } from '../common/auth.guard.js';
 import type { AuthUser } from '../common/jwt-verifier.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
@@ -15,6 +15,20 @@ export class MissionsController {
     @Body(new ZodValidationPipe(CreateMissionInput)) input: CreateMissionInput,
   ) {
     return this.missions.create(user.id, input);
+  }
+
+  @Get('missions/:id')
+  detail(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.missions.detail(user.id, id);
+  }
+
+  @Patch('missions/:id')
+  update(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(UpdateMissionRequest)) patch: UpdateMissionRequest,
+  ) {
+    return this.missions.update(user.id, id, patch);
   }
 
   @Get('today')

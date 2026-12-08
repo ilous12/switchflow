@@ -110,3 +110,57 @@ export interface TodayResponse {
   kstDate: string;
   missions: TodayMission[];
 }
+
+/** PATCH /missions/:id 요청. 종류(kind)는 바꿀 수 없다. */
+export const UpdateMissionRequest = z
+  .object({
+    title: z.string(),
+    unit: z.string().nullable(),
+    cadence: z.enum(['daily', 'weekly']),
+    weekdays: z.array(z.number()),
+    target: z.number(),
+    slots: z.array(z.unknown()),
+  })
+  .partial()
+  .strict();
+export type UpdateMissionRequest = z.infer<typeof UpdateMissionRequest>;
+
+export interface MissionSettings {
+  title: string;
+  unit: string | null;
+  cadence: 'daily' | 'weekly';
+  weekdays: number[];
+  target: number;
+  slots: SlotInput[];
+}
+
+/**
+ * 가장 최근 설정에 수정분을 합쳐 생성과 같은 규칙으로 다시 검증한다.
+ * 매일로 바꾸면 요일은 비운다.
+ */
+export function mergeMissionEdit(
+  kind: CreateMissionInput['kind'],
+  current: MissionSettings,
+  patch: UpdateMissionRequest,
+): ReturnType<typeof CreateMissionInput.safeParse> {
+  const cadence = patch.cadence ?? current.cadence;
+  const unit = patch.unit === undefined ? current.unit : patch.unit;
+  return CreateMissionInput.safeParse({
+    title: patch.title ?? current.title,
+    kind,
+    cadence,
+    weekdays: cadence === 'daily' ? [] : (patch.weekdays ?? current.weekdays),
+    target: patch.target ?? current.target,
+    ...(unit ? { unit } : {}),
+    slots: patch.slots ?? current.slots,
+  });
+}
+
+export interface MissionDetail {
+  id: string;
+  kind: CreateMissionInput['kind'];
+  /** 오늘 적용 중인 설정 */
+  current: MissionSettings;
+  /** 내일부터 적용될 수정분 (없으면 null) */
+  pending: (MissionSettings & { effectiveFrom: string }) | null;
+}

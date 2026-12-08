@@ -44,7 +44,8 @@ reset role;
 delete from auth.users where id = '00000000-0000-0000-0000-00000000000a';
 select is((select count(*) from public.checkins where user_id = '00000000-0000-0000-0000-00000000000a')::int, 0,
   'account deletion removes the user''s checkins');
-select is((select count(*) from public.checkins)::int, 1, 'other users'' checkins remain');
+select is((select count(*) from public.checkins where user_id = '00000000-0000-0000-0000-00000000000b')::int, 1,
+  'other users'' checkins remain');
 
 select * from finish();
 rollback;
