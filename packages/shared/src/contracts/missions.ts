@@ -1,0 +1,103 @@
+import { z } from 'zod';
+
+const HHMM = /^(?:[01]\d|2[0-3]):[0-5]\d$|^24:00$/;
+
+function toMinute(hhmm: string): number {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h! * 60 + m!;
+}
+
+export const SlotInput = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]{1,20}$/),
+    label: z.string().trim().min(1).max(20),
+    start: z.string().regex(HHMM),
+    end: z.string().regex(HHMM),
+  })
+  .refine((s) => toMinute(s.start) < toMinute(s.end), { message: 'slot must end after it starts' });
+export type SlotInput = z.infer<typeof SlotInput>;
+
+const Weekday = z.number().int().min(1).max(7);
+
+/**
+ * 미션 생성 입력 (SPEC §2.2). 종류에 따라 목표를 정규화한다:
+ * binary=1, slots=구간 수, count/steps=입력값(필수). steps는 항상 건강 앱 출처.
+ */
+export const CreateMissionInput = z
+  .object({
+    title: z.string().trim().min(1).max(50),
+    kind: z.enum(['count', 'binary', 'slots', 'steps']),
+    cadence: z.enum(['daily', 'weekly']),
+    weekdays: z.array(Weekday).max(7).default([]),
+    target: z.number().int().positive().max(1_000_000).optional(),
+    unit: z.string().trim().max(10).optional(),
+    slots: z.array(SlotInput).max(12).default([]),
+  })
+  .superRefine((m, ctx) => {
+    if (m.cadence === 'daily' && m.weekdays.length > 0) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['weekdays'],
+        message: 'daily missions have no weekdays',
+      });
+    }
+    if (m.cadence === 'weekly') {
+      if (m.weekdays.length === 0 || new Set(m.weekdays).size !== m.weekdays.length) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['weekdays'],
+          message: 'choose 1-7 distinct weekdays',
+        });
+      }
+    }
+    if ((m.kind === 'count' || m.kind === 'steps') && m.target === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['target'], message: 'target is required' });
+    }
+    if (m.kind === 'slots') {
+      if (m.slots.length === 0) {
+        ctx.addIssue({ code: 'custom', path: ['slots'], message: 'at least one slot' });
+      }
+      if (new Set(m.slots.map((s) => s.id)).size !== m.slots.length) {
+        ctx.addIssue({ code: 'custom', path: ['slots'], message: 'slot ids must be unique' });
+      }
+      const sorted = [...m.slots].sort((a, b) => toMinute(a.start) - toMinute(b.start));
+      for (let i = 1; i < sorted.length; i++) {
+        if (toMinute(sorted[i]!.start) < toMinute(sorted[i - 1]!.end)) {
+          ctx.addIssue({ code: 'custom', path: ['slots'], message: 'slots must not overlap' });
+          break;
+        }
+      }
+    } else if (m.slots.length > 0) {
+      ctx.addIssue({ code: 'custom', path: ['slots'], message: 'slots only for kind slots' });
+    }
+  })
+  .transform((m) => ({
+    title: m.title,
+    kind: m.kind,
+    cadence: m.cadence,
+    weekdays: [...m.weekdays].sort((a, b) => a - b),
+    target: m.kind === 'binary' ? 1 : m.kind === 'slots' ? m.slots.length : m.target!,
+    unit: m.unit && m.unit.length > 0 ? m.unit : null,
+    slots: m.slots,
+    source: m.kind === 'steps' ? ('health' as const) : ('manual' as const),
+  }));
+/** Normalized mission settings after validation (what the API stores). */
+export type CreateMissionInput = z.output<typeof CreateMissionInput>;
+/** Request body for POST /missions (what clients send). */
+export type CreateMissionRequest = z.input<typeof CreateMissionInput>;
+
+/** 오늘 화면의 미션 한 줄. */
+export interface TodayMission {
+  id: string;
+  title: string;
+  kind: 'count' | 'binary' | 'slots' | 'steps';
+  cadence: 'daily' | 'weekly';
+  target: number;
+  unit: string | null;
+}
+
+export interface TodayResponse {
+  serverTime: string;
+  kstDate: string;
+  missions: TodayMission[];
+}

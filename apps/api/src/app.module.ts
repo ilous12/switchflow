@@ -6,10 +6,12 @@ import { JoseJwtVerifier, JwtVerifier } from './common/jwt-verifier.js';
 import { HealthController } from './health.controller.js';
 import { AccountService } from './me/account.service.js';
 import { MeController } from './me/me.controller.js';
+import { MissionsController } from './missions/missions.controller.js';
+import { MissionsService } from './missions/missions.service.js';
 import { SupabaseAdmin, SupabaseAdminClient } from './supabase/supabase-admin.js';
 
 @Module({
-  controllers: [HealthController, MeController],
+  controllers: [HealthController, MeController, MissionsController],
   providers: [
     { provide: Clock, useClass: SystemClock },
     {
@@ -22,6 +24,7 @@ import { SupabaseAdmin, SupabaseAdminClient } from './supabase/supabase-admin.js
         new SupabaseAdminClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SECRET_KEY')),
     },
     AccountService,
+    MissionsService,
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
 })
